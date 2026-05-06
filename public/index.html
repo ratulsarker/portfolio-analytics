@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portfolio Analytics | Ratul Sarker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-primary: #0a0a0f;
+      --bg-secondary: #111118;
+      --bg-card: #16161f;
+      --bg-hover: #1e1e2a;
+      --border: #2a2a3a;
+      --text-primary: #e8e8f0;
+      --text-secondary: #8888aa;
+      --text-muted: #555570;
+      --green: #00d4a0;
+      --green-dim: #00d4a015;
+      --red: #ff4d6a;
+      --red-dim: #ff4d6a15;
+      --blue: #4d9fff;
+      --yellow: #ffd166;
+      --purple: #a78bfa;
+      --accent: #4d9fff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    .mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-secondary); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    /* Grid background */
+    .grid-bg {
+      background-image:
+        linear-gradient(rgba(77,159,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(77,159,255,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    /* Card */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      transition: border-color 0.2s;
+    }
+    .card:hover { border-color: #3a3a50; }
+
+    /* Metric card */
+    .metric-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.2s;
+    }
+    .metric-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .metric-card:hover::before { opacity: 1; }
+    .metric-card:hover { border-color: var(--accent); background: var(--bg-hover); }
+
+    /* Value colors */
+    .positive { color: var(--green); }
+    .negative { color: var(--red); }
+    .neutral { color: var(--blue); }
+
+    /* Tag */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+    }
+
+    /* Input styles */
+    input, select {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-primary);
+      padding: 8px 12px;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      width: 100%;
+    }
+    input:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(77,159,255,0.1);
+    }
+    input::placeholder { color: var(--text-muted); }
+
+    /* Button */
+    .btn-primary {
+      background: linear-gradient(135deg, #4d9fff, #7c4dff);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 20px;
+      font-family: 'Inter', sans-serif;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); box-shadow: 0 4px 15px rgba(77,159,255,0.3); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .btn-secondary {
+      background: var(--bg-secondary);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Preset buttons */
+    .preset-btn {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .preset-btn:hover, .preset-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(77,159,255,0.08);
+    }
+
+    /* Period tabs */
+    .period-btn {
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      transition: all 0.2s;
+    }
+    .period-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+    .period-btn:hover:not(.active) { color: var(--text-secondary); }
+
+    /* Ticker row */
+    .ticker-row {
+      display: grid;
+      grid-template-columns: 1fr 120px auto;
+      gap: 8px;
+      align-items: center;
+      animation: fadeIn 0.3s ease;
+    }
+    .ticker-row input[type="text"] { text-transform: uppercase; font-family: 'JetBrains Mono', monospace; font-weight: 500; }
+
+    /* Weight slider */
+    input[type="range"] {
+      padding: 0;
+      height: 4px;
+      cursor: pointer;
+      accent-color: var(--accent);
+      background: var(--border);
+      border: none;
+    }
+
+    /* Loading spinner */
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+    .fade-in { animation: fadeIn 0.5s ease forwards; }
+    .slide-up { animation: slideUp 0.6s ease forwards; }
+
+    /* Dashboard grid */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1rem;
+    }
+
+    /* Chart container */
+    .chart-container {
+      position: relative;
+      width: 100%;
+    }
+
+    /* Heatmap cell */
+    .heatmap-cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 4px;
+      aspect-ratio: 1;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Table */
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 12px;
+      font-size: 13px;
+      border-bottom: 1px solid rgba(42,42,58,0.5);
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--bg-hover); }
+
+    /* Progress bar */
+    .progress-bar {
+      height: 4px;
+      border-radius: 2px;
+      background: var(--border);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--purple));
+      transition: width 0.8s ease;
+    }
+
+    /* Glow effect on metrics */
+    .glow-green { text-shadow: 0 0 20px rgba(0,212,160,0.4); }
+    .glow-red { text-shadow: 0 0 20px rgba(255,77,106,0.4); }
+
+    /* Tooltip */
+    .tooltip { position: relative; cursor: help; }
+    .tooltip:hover::after {
+      content: attr(data-tip);
+      position: absolute;
+      bottom: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e1e2a;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      white-space: nowrap;
+      z-index: 100;
+      margin-bottom: 6px;
+      pointer-events: none;
+    }
+
+    /* Error banner */
+    .error-banner {
+      background: rgba(255,77,106,0.1);
+      border: 1px solid rgba(255,77,106,0.3);
+      border-radius: 8px;
+      padding: 12px 16px;
+      color: var(--red);
+      font-size: 14px;
+    }
+
+    /* Status dot */
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+      animation: pulse 2s infinite;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .dashboard-grid { grid-template-columns: 1fr 1fr; }
+      .ticker-row { grid-template-columns: 1fr 90px auto; }
+    }
+    @media (max-width: 480px) {
+      .dashboard-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Nav */
+    nav {
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      background: rgba(10,10,15,0.85);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    /* Section label */
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* Remove ticker */
+    .remove-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+    .remove-btn:hover { border-color: var(--red); color: var(--red); background: var(--red-dim); }
+  </style>
+</head>
+<body class="grid-bg">
+
+<!-- Navigation -->
+<nav>
+  <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:linear-gradient(135deg,#4d9fff,#7c4dff)">
+        <svg width="16" height="16" fill="none" stroke="white" stroke-width="2" viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+      </div>
+      <div>
+        <div class="font-bold text-sm" style="color:var(--text-primary)">Portfolio Analytics</div>
+        <div class="text-xs" style="color:var(--text-muted)">by Ratul Sarker</div>
+      </div>
+    </div>
+    <div class="flex items-center gap-3">
+      <div class="flex items-center gap-2" style="color:var(--text-muted);font-size:12px">
+        <div class="status-dot"></div>
+        <span class="hidden sm:inline">Live Data</span>
+      </div>
+      <a href="https://github.com/ratulsarker/portfolio-analytics" target="_blank" class="btn-secondary flex items-center gap-2">
+        <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
+        <span class="hidden sm:inline">GitHub</span>
+      </a>
+    </div>
+  </div>
+</nav>
+
+<div class="max-w-7xl mx-auto px-4 py-6">
+
+  <!-- Header -->
+  <div class="mb-8 slide-up">
+    <h1 class="text-3xl font-bold mb-2" style="background:linear-gradient(135deg,#e8e8f0,#8888aa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">
+      Portfolio Analytics Dashboard
+    </h1>
+    <p style="color:var(--text-muted);font-size:14px">
+      Analyze any portfolio with live market data. Track returns, risk metrics, and compare against benchmarks.
+    </p>
+  </div>
+
+  <!-- Input Section -->
+  <div class="card mb-6 slide-up" style="animation-delay:0.1s">
+    <div class="section-label">Portfolio Configuration</div>
+
+    <!-- Presets -->
+    <div class="mb-5">
+      <div class="text-xs mb-2" style="color:var(--text-muted)">Quick Load Portfolio</div>
+      <div class="flex flex-wrap gap-2">
+        <button class="preset-btn active" id="preset-6040" onclick="loadPreset('6040')">📊 60/40 Classic</button>
+        <button class="preset-btn" id="preset-allweather" onclick="loadPreset('allweather')">🌤 All-Weather</button>
+        <button class="preset-btn" id="preset-tech" onclick="loadPreset('tech')">🚀 Tech Growth</button>
+        <button class="preset-btn" id="preset-dividend" onclick="loadPreset('dividend')">💰 Dividend</button>
+        <button class="preset-btn" id="preset-custom" onclick="loadPreset('custom')">✏️ Custom</button>
+      </div>
+    </div>
+
+    <!-- Tickers -->
+    <div class="mb-4">
+      <div class="text-xs mb-3" style="color:var(--text-muted)">Holdings &amp; Weights</div>
+      <div id="ticker-rows" class="flex flex-col gap-2 mb-3">
+        <!-- Rows injected by JS -->
+      </div>
+      <div class="flex items-center justify-between">
+        <button onclick="addRow()" class="btn-secondary flex items-center gap-2" style="font-size:13px">
+          <span>+</span> Add Holding
+        </button>
+        <div class="flex items-center gap-2" style="font-size:13px;color:var(--text-muted)">
+          Total weight:
+          <span id="weight-sum" class="mono font-semibold" style="color:var(--text-primary)">100%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Period & Benchmark -->
+    <div class="flex flex-wrap gap-4 items-end">
+      <div style="flex:0 0 auto">
+        <div class="text-xs mb-2" style="color:var(--text-muted)">Time Period</div>
+        <div class="flex gap-1" style="background:var(--bg-secondary);border:1px solid var(--border);border-radius:8px;padding:4px">
+          <button class="period-btn active" id="period-1y" onclick="setPeriod('1y')">1Y</button>
+          <button class="period-btn" id="period-3y" onclick="setPeriod('3y')">3Y</button>
+          <button class="period-btn active" id="period-5y" onclick="setPeriod('5y')">5Y</button>
+          <button class="period-btn" id="period-10y" onclick="setPeriod('10y')">10Y</button>
+          <button class="period-btn" id="period-ytd" onclick="setPeriod('ytd')">YTD</button>
+        </div>
+      </div>
+      <div style="flex:0 0 200px">
+        <div class="text-xs mb-2" style="color:var(--text-muted)">Benchmark</div>
+        <select id="benchmark-select">
+          <option value="SPY">SPY — S&amp;P 500</option>
+          <option value="QQQ">QQQ — Nasdaq 100</option>
+          <option value="AGG">AGG — US Bonds</option>
+          <option value="VT">VT — Total World</option>
+        </select>
+      </div>
+      <div style="flex:1;min-width:140px">
+        <button onclick="runAnalysis()" id="analyze-btn" class="btn-primary w-full flex items-center justify-center gap-2" style="height:40px">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+          Analyze Portfolio
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Error -->
+  <div id="error-container" class="mb-6 hidden"></div>
+
+  <!-- Loading -->
+  <div id="loading" class="hidden flex flex-col items-center justify-center py-20 gap-4">
+    <div class="spinner"></div>
+    <div style="color:var(--text-muted);font-size:14px">
+      Fetching live market data<span id="loading-dots">...</span>
+    </div>
+  </div>
+
+  <!-- Dashboard -->
+  <div id="dashboard" class="hidden">
+
+    <!-- Metrics Row -->
+    <div class="mb-2">
+      <div class="section-label">Performance Metrics</div>
+      <div class="dashboard-grid" id="metrics-grid"></div>
+    </div>
+
+    <!-- Charts Row 1 -->
+    <div class="grid gap-4 mt-6 mb-4" style="grid-template-columns:2fr 1fr">
+      <div class="card">
+        <div class="flex items-center justify-between mb-4">
+          <div class="font-semibold text-sm">Cumulative Returns</div>
+          <div class="flex items-center gap-4 text-xs" style="color:var(--text-muted)">
+            <span class="flex items-center gap-1"><span style="width:12px;height:2px;display:inline-block;background:var(--blue);border-radius:2px"></span> Portfolio</span>
+            <span class="flex items-center gap-1"><span style="width:12px;height:2px;display:inline-block;background:var(--text-muted);border-radius:2px"></span> Benchmark</span>
+          </div>
+        </div>
+        <div class="chart-container" style="height:260px">
+          <canvas id="cumulative-chart"></canvas>
+        </div>
+      </div>
+      <div class="card">
+        <div class="font-semibold text-sm mb-4">Allocation</div>
+        <div class="chart-container" style="height:260px">
+          <canvas id="allocation-chart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts Row 2 -->
+    <div class="grid gap-4 mb-6" style="grid-template-columns:1fr 1fr">
+      <div class="card">
+        <div class="font-semibold text-sm mb-1">Drawdown</div>
+        <div class="text-xs mb-4" style="color:var(--text-muted)">Portfolio decline from peak</div>
+        <div class="chart-container" style="height:200px">
+          <canvas id="drawdown-chart"></canvas>
+        </div>
+      </div>
+      <div class="card">
+        <div class="font-semibold text-sm mb-1">Rolling 30-Day Volatility</div>
+        <div class="text-xs mb-4" style="color:var(--text-muted)">Annualized rolling volatility</div>
+        <div class="chart-container" style="height:200px">
+          <canvas id="volatility-chart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Correlation + Holdings -->
+    <div class="grid gap-4 mb-6" style="grid-template-columns:auto 1fr">
+      <div class="card" style="width:fit-content;min-width:280px">
+        <div class="font-semibold text-sm mb-1">Correlation Matrix</div>
+        <div class="text-xs mb-4" style="color:var(--text-muted)">Return correlations between holdings</div>
+        <div id="correlation-heatmap" class="overflow-auto"></div>
+      </div>
+      <div class="card">
+        <div class="font-semibold text-sm mb-4">Individual Holdings</div>
+        <div class="overflow-auto">
+          <table id="holdings-table">
+            <thead>
+              <tr>
+                <th>Ticker</th>
+                <th>Weight</th>
+                <th style="text-align:right">Return</th>
+                <th style="text-align:right">Contribution</th>
+                <th style="text-align:right">Price</th>
+                <th style="text-align:right">Vol (Ann.)</th>
+              </tr>
+            </thead>
+            <tbody id="holdings-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer note -->
+    <div class="text-center py-4" style="color:var(--text-muted);font-size:12px;border-top:1px solid var(--border)">
+      Data sourced from Yahoo Finance via yfinance · Past performance does not guarantee future results · For educational purposes
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// State
+// ═══════════════════════════════════════════════════════
+let currentPeriod = '5y';
+let currentPreset = '6040';
+let charts = {};
+
+const PRESETS = {
+  '6040': {
+    label: '60/40 Classic',
+    tickers: ['VTI', 'BND'],
+    weights: [0.60, 0.40],
+  },
+  'allweather': {
+    label: 'All-Weather',
+    tickers: ['VTI', 'TLT', 'IEF', 'GLD', 'DJP'],
+    weights: [0.30, 0.40, 0.15, 0.075, 0.075],
+  },
+  'tech': {
+    label: 'Tech Growth',
+    tickers: ['QQQ', 'AAPL', 'MSFT', 'NVDA', 'AMZN'],
+    weights: [0.40, 0.20, 0.15, 0.15, 0.10],
+  },
+  'dividend': {
+    label: 'Dividend',
+    tickers: ['VYM', 'SCHD', 'HDV', 'JEPI'],
+    weights: [0.35, 0.30, 0.20, 0.15],
+  },
+  'custom': {
+    label: 'Custom',
+    tickers: ['AAPL', 'GOOGL'],
+    weights: [0.50, 0.50],
+  },
+};
+
+const COLORS = [
+  '#4d9fff', '#a78bfa', '#00d4a0', '#ffd166', '#ff4d6a',
+  '#06b6d4', '#f97316', '#ec4899', '#84cc16', '#8b5cf6'
+];
+
+const METRIC_TOOLTIPS = {
+  'Total Return': 'Total percentage gain/loss over the selected period',
+  'CAGR': 'Compound Annual Growth Rate — annualized return if held for the period',
+  'Volatility': 'Annualized standard deviation of daily returns — higher = more risk',
+  'Sharpe Ratio': 'Risk-adjusted return: (return − risk-free rate) / volatility. Above 1.0 is good',
+  'Sortino Ratio': 'Like Sharpe but only penalizes downside volatility. Better measure for investors',
+  'Max Drawdown': 'Largest peak-to-trough decline. Shows worst-case loss in this period',
+  'Beta': 'Sensitivity to benchmark moves. Beta=1.2 means +10% benchmark → ~+12% portfolio',
+  '$10K Value': 'What $10,000 invested at the start would be worth today',
+};
+
+// ═══════════════════════════════════════════════════════
+// Portfolio Input Management
+// ═══════════════════════════════════════════════════════
+function getRows() {
+  const rows = document.querySelectorAll('.ticker-row');
+  return Array.from(rows).map(row => ({
+    ticker: row.querySelector('.ticker-input').value.toUpperCase().trim(),
+    weight: parseFloat(row.querySelector('.weight-input').value) || 0,
+  }));
+}
+
+function updateWeightSum() {
+  const rows = getRows();
+  const sum = rows.reduce((a, r) => a + r.weight, 0);
+  const el = document.getElementById('weight-sum');
+  el.textContent = (sum * 100).toFixed(0) + '%';
+  el.style.color = Math.abs(sum - 1.0) < 0.001 ? 'var(--green)' : 'var(--red)';
+}
+
+function addRow(ticker = '', weight = 0) {
+  const container = document.getElementById('ticker-rows');
+  const div = document.createElement('div');
+  div.className = 'ticker-row';
+  const weightPct = (weight * 100).toFixed(0);
+  div.innerHTML = `
+    <input type="text" class="ticker-input mono" placeholder="AAPL" value="${ticker}" maxlength="10"
+      oninput="this.value=this.value.toUpperCase();updateWeightSum()"/>
+    <div class="flex items-center gap-2">
+      <input type="number" class="weight-input" min="0" max="1" step="0.01" value="${weight}"
+        style="font-family:'JetBrains Mono',monospace" oninput="updateWeightSum()"/>
+    </div>
+    <button class="remove-btn" onclick="removeRow(this)" title="Remove">×</button>
+  `;
+  container.appendChild(div);
+  updateWeightSum();
+}
+
+function removeRow(btn) {
+  const row = btn.closest('.ticker-row');
+  const container = document.getElementById('ticker-rows');
+  if (container.children.length > 1) {
+    row.remove();
+    updateWeightSum();
+  }
+}
+
+function loadPreset(key) {
+  currentPreset = key;
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(`preset-${key}`)?.classList.add('active');
+
+  const preset = PRESETS[key];
+  const container = document.getElementById('ticker-rows');
+  container.innerHTML = '';
+  preset.tickers.forEach((t, i) => addRow(t, preset.weights[i]));
+}
+
+function setPeriod(p) {
+  currentPeriod = p;
+  document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(`period-${p}`)?.classList.add('active');
+}
+
+// ═══════════════════════════════════════════════════════
+// Analysis
+// ═══════════════════════════════════════════════════════
+async function runAnalysis() {
+  const rows = getRows().filter(r => r.ticker);
+  if (rows.length === 0) return showError('Please enter at least one ticker.');
+
+  const weightSum = rows.reduce((a, r) => a + r.weight, 0);
+  if (Math.abs(weightSum - 1.0) > 0.01) {
+    return showError(`Weights must sum to 1.0 (currently ${(weightSum*100).toFixed(0)}%). Adjust your weights.`);
+  }
+
+  const tickers = rows.map(r => r.ticker);
+  const weights = rows.map(r => r.weight);
+  const benchmark = document.getElementById('benchmark-select').value;
+
+  showLoading(true);
+  hideError();
+
+  try {
+    const response = await fetch('/api/analyze', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tickers, weights, period: currentPeriod, benchmark }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || 'Analysis failed');
+    }
+
+    showLoading(false);
+    renderDashboard(data, tickers, weights, benchmark);
+
+  } catch (err) {
+    showLoading(false);
+    showError(err.message || 'Failed to fetch data. Check ticker symbols and try again.');
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// Render Dashboard
+// ═══════════════════════════════════════════════════════
+function renderDashboard(data, tickers, weights, benchmark) {
+  const { metrics, cumulative_returns, drawdown, rolling_volatility, correlation, holdings } = data;
+
+  renderMetrics(metrics, benchmark);
+  renderCumulativeChart(cumulative_returns, benchmark);
+  renderAllocationChart(tickers, weights);
+  renderDrawdownChart(drawdown);
+  renderVolatilityChart(rolling_volatility);
+  renderCorrelation(correlation);
+  renderHoldings(holdings);
+
+  const dash = document.getElementById('dashboard');
+  dash.classList.remove('hidden');
+  dash.querySelectorAll('.card, .metric-card').forEach((el, i) => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(20px)';
+    setTimeout(() => {
+      el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+      el.style.opacity = '1';
+      el.style.transform = 'translateY(0)';
+    }, i * 60);
+  });
+}
+
+function pct(v, decimals = 2) {
+  return (v * 100).toFixed(decimals) + '%';
+}
+
+function fmtNum(v, decimals = 2) {
+  return v.toFixed(decimals);
+}
+
+function fmtMoney(v) {
+  return '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function colorClass(v) { return v >= 0 ? 'positive' : 'negative'; }
+function glowClass(v) { return v >= 0 ? 'glow-green' : 'glow-red'; }
+
+function renderMetrics(m, benchmark) {
+  const grid = document.getElementById('metrics-grid');
+  const metricsData = [
+    {
+      label: 'Total Return',
+      value: pct(m.total_return),
+      sub: `Benchmark: ${pct(m.benchmark_total_return)}`,
+      color: m.total_return >= 0 ? 'var(--green)' : 'var(--red)',
+      icon: m.total_return >= 0 ? '↑' : '↓',
+    },
+    {
+      label: 'CAGR',
+      value: pct(m.cagr),
+      sub: `Over ${m.n_years.toFixed(1)} years`,
+      color: m.cagr >= 0 ? 'var(--green)' : 'var(--red)',
+      icon: '📈',
+    },
+    {
+      label: 'Annualized Volatility',
+      value: pct(m.volatility),
+      sub: m.volatility < 0.10 ? 'Low risk' : m.volatility < 0.20 ? 'Moderate risk' : 'High risk',
+      color: 'var(--yellow)',
+      icon: '〜',
+    },
+    {
+      label: 'Sharpe Ratio',
+      value: fmtNum(m.sharpe_ratio),
+      sub: m.sharpe_ratio > 1 ? '✓ Above 1.0 — good' : m.sharpe_ratio > 0.5 ? 'Acceptable' : 'Below average',
+      color: m.sharpe_ratio > 1 ? 'var(--green)' : m.sharpe_ratio > 0.5 ? 'var(--yellow)' : 'var(--red)',
+      icon: '⚡',
+    },
+    {
+      label: 'Sortino Ratio',
+      value: fmtNum(m.sortino_ratio),
+      sub: 'Downside risk adjusted',
+      color: m.sortino_ratio > 1 ? 'var(--green)' : m.sortino_ratio > 0.5 ? 'var(--yellow)' : 'var(--red)',
+      icon: '▼',
+    },
+    {
+      label: 'Max Drawdown',
+      value: pct(m.max_drawdown),
+      sub: m.max_drawdown_date ? `Low on ${m.max_drawdown_date}` : '',
+      color: 'var(--red)',
+      icon: '📉',
+    },
+    {
+      label: 'Beta vs ' + benchmark,
+      value: fmtNum(m.beta),
+      sub: m.beta > 1 ? 'More volatile than benchmark' : m.beta < 1 ? 'Less volatile than benchmark' : 'Matches benchmark',
+      color: 'var(--blue)',
+      icon: 'β',
+    },
+    {
+      label: '$10K Value',
+      value: fmtMoney(m.final_value),
+      sub: m.final_value >= 10000 ? `+${fmtMoney(m.final_value - 10000)} gain` : `${fmtMoney(m.final_value - 10000)} loss`,
+      color: m.final_value >= 10000 ? 'var(--green)' : 'var(--red)',
+      icon: '$',
+    },
+  ];
+
+  grid.innerHTML = metricsData.map(({ label, value, sub, color, icon }) => `
+    <div class="metric-card tooltip" data-tip="${METRIC_TOOLTIPS[label] || ''}">
+      <div class="flex items-start justify-between mb-2">
+        <div class="text-xs font-medium" style="color:var(--text-muted)">${label}</div>
+        <div class="text-base" style="opacity:0.5">${icon}</div>
+      </div>
+      <div class="text-2xl font-bold mono mb-1" style="color:${color}">${value}</div>
+      <div class="text-xs" style="color:var(--text-muted)">${sub}</div>
+    </div>
+  `).join('');
+}
+
+function chartDefaults() {
+  return {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: '#1e1e2a',
+        borderColor: '#2a2a3a',
+        borderWidth: 1,
+        titleColor: '#8888aa',
+        bodyColor: '#e8e8f0',
+        padding: 10,
+        callbacks: {},
+      },
+    },
+    scales: {
+      x: {
+        ticks: { color: '#555570', font: { size: 10, family: 'Inter' }, maxTicksLimit: 8 },
+        grid: { color: 'rgba(42,42,58,0.4)', drawBorder: false },
+      },
+      y: {
+        ticks: { color: '#555570', font: { size: 10, family: 'Inter' } },
+        grid: { color: 'rgba(42,42,58,0.4)', drawBorder: false },
+      },
+    },
+  };
+}
+
+function destroyChart(id) {
+  if (charts[id]) { charts[id].destroy(); delete charts[id]; }
+}
+
+function renderCumulativeChart(data, benchmark) {
+  destroyChart('cumulative');
+  const ctx = document.getElementById('cumulative-chart').getContext('2d');
+
+  const grad = ctx.createLinearGradient(0, 0, 0, 260);
+  grad.addColorStop(0, 'rgba(77,159,255,0.2)');
+  grad.addColorStop(1, 'rgba(77,159,255,0)');
+
+  // Convert to % gain
+  const portPct = data.portfolio.map(v => ((v - 1) * 100));
+  const benchPct = data.benchmark.map(v => ((v - 1) * 100));
+
+  charts['cumulative'] = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: data.dates,
+      datasets: [
+        {
+          label: 'Portfolio',
+          data: portPct,
+          borderColor: '#4d9fff',
+          backgroundColor: grad,
+          borderWidth: 2,
+          pointRadius: 0,
+          fill: true,
+          tension: 0.3,
+        },
+        {
+          label: benchmark,
+          data: benchPct,
+          borderColor: '#555570',
+          backgroundColor: 'transparent',
+          borderWidth: 1.5,
+          pointRadius: 0,
+          borderDash: [4, 4],
+          fill: false,
+          tension: 0.3,
+        },
+      ],
+    },
+    options: {
+      ...chartDefaults(),
+      plugins: {
+        ...chartDefaults().plugins,
+        tooltip: {
+          ...chartDefaults().plugins.tooltip,
+          callbacks: {
+            label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y.toFixed(2)}%`,
+          },
+        },
+      },
+      scales: {
+        ...chartDefaults().scales,
+        y: {
+          ...chartDefaults().scales.y,
+          ticks: {
+            ...chartDefaults().scales.y.ticks,
+            callback: v => v.toFixed(0) + '%',
+          },
+        },
+      },
+    },
+  });
+}
+
+function renderAllocationChart(tickers, weights) {
+  destroyChart('allocation');
+  const ctx = document.getElementById('allocation-chart').getContext('2d');
+  charts['allocation'] = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: tickers,
+      datasets: [{
+        data: weights.map(w => (w * 100).toFixed(1)),
+        backgroundColor: COLORS.slice(0, tickers.length),
+        borderColor: '#16161f',
+        borderWidth: 3,
+        hoverOffset: 6,
+      }],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '65%',
+      plugins: {
+        legend: {
+          display: true,
+          position: 'bottom',
+          labels: {
+            color: '#8888aa',
+            font: { size: 11, family: 'Inter' },
+            boxWidth: 10,
+            boxHeight: 10,
+            padding: 12,
+          },
+        },
+        tooltip: {
+          backgroundColor: '#1e1e2a',
+          borderColor: '#2a2a3a',
+          borderWidth: 1,
+          titleColor: '#8888aa',
+          bodyColor: '#e8e8f0',
+          callbacks: {
+            label: ctx => `${ctx.label}: ${ctx.raw}%`,
+          },
+        },
+      },
+    },
+  });
+}
+
+function renderDrawdownChart(data) {
+  destroyChart('drawdown');
+  const ctx = document.getElementById('drawdown-chart').getContext('2d');
+
+  const grad = ctx.createLinearGradient(0, 0, 0, 200);
+  grad.addColorStop(0, 'rgba(255,77,106,0.3)');
+  grad.addColorStop(1, 'rgba(255,77,106,0)');
+
+  charts['drawdown'] = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: data.dates,
+      datasets: [{
+        data: data.values.map(v => (v * 100)),
+        borderColor: '#ff4d6a',
+        backgroundColor: grad,
+        borderWidth: 1.5,
+        pointRadius: 0,
+        fill: true,
+        tension: 0.2,
+      }],
+    },
+    options: {
+      ...chartDefaults(),
+      plugins: {
+        ...chartDefaults().plugins,
+        tooltip: {
+          ...chartDefaults().plugins.tooltip,
+          callbacks: { label: ctx => `Drawdown: ${ctx.parsed.y.toFixed(2)}%` },
+        },
+      },
+      scales: {
+        ...chartDefaults().scales,
+        y: {
+          ...chartDefaults().scales.y,
+          ticks: {
+            ...chartDefaults().scales.y.ticks,
+            callback: v => v.toFixed(0) + '%',
+          },
+        },
+      },
+    },
+  });
+}
+
+function renderVolatilityChart(data) {
+  destroyChart('volatility');
+  const ctx = document.getElementById('volatility-chart').getContext('2d');
+
+  charts['volatility'] = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: data.dates,
+      datasets: [{
+        data: data.values.map(v => (v * 100)),
+        borderColor: '#ffd166',
+        backgroundColor: 'rgba(255,209,102,0.05)',
+        borderWidth: 1.5,
+        pointRadius: 0,
+        fill: true,
+        tension: 0.3,
+      }],
+    },
+    options: {
+      ...chartDefaults(),
+      plugins: {
+        ...chartDefaults().plugins,
+        tooltip: {
+          ...chartDefaults().plugins.tooltip,
+          callbacks: { label: ctx => `Volatility: ${ctx.parsed.y.toFixed(2)}%` },
+        },
+      },
+      scales: {
+        ...chartDefaults().scales,
+        y: {
+          ...chartDefaults().scales.y,
+          ticks: {
+            ...chartDefaults().scales.y.ticks,
+            callback: v => v.toFixed(0) + '%',
+          },
+        },
+      },
+    },
+  });
+}
+
+function renderCorrelation(data) {
+  const container = document.getElementById('correlation-heatmap');
+  const tickers = data.tickers;
+  const matrix = data.matrix;
+
+  if (tickers.length < 2) {
+    container.innerHTML = '<div style="color:var(--text-muted);font-size:13px;padding:20px">Need ≥ 2 holdings for correlation</div>';
+    return;
+  }
+
+  // Build lookup
+  const lookup = {};
+  matrix.forEach(({ x, y, v }) => { lookup[`${y}_${x}`] = v; });
+
+  const size = Math.max(44, Math.min(70, 300 / tickers.length));
+
+  const getColor = v => {
+    if (v >= 0.8) return 'rgba(77,159,255,0.85)';
+    if (v >= 0.5) return 'rgba(77,159,255,0.5)';
+    if (v >= 0.2) return 'rgba(77,159,255,0.25)';
+    if (v >= 0) return 'rgba(77,159,255,0.1)';
+    if (v >= -0.2) return 'rgba(255,77,106,0.1)';
+    if (v >= -0.5) return 'rgba(255,77,106,0.3)';
+    return 'rgba(255,77,106,0.7)';
+  };
+
+  const labelStyle = `font-size:10px;font-weight:600;color:var(--text-muted);font-family:'JetBrains Mono',monospace;padding:4px;text-align:center`;
+
+  let html = `<div style="display:grid;grid-template-columns:auto ${tickers.map(() => `${size}px`).join(' ')};gap:2px;align-items:center">`;
+
+  // Header row
+  html += `<div></div>`;
+  tickers.forEach(t => { html += `<div style="${labelStyle}">${t}</div>`; });
+
+  // Data rows
+  tickers.forEach(rowT => {
+    html += `<div style="${labelStyle};text-align:right;padding-right:8px">${rowT}</div>`;
+    tickers.forEach(colT => {
+      const v = lookup[`${rowT}_${colT}`] ?? 0;
+      const textColor = Math.abs(v) > 0.6 ? '#fff' : 'var(--text-secondary)';
+      html += `<div class="heatmap-cell" style="background:${getColor(v)};color:${textColor};height:${size}px;font-size:${size < 50 ? 9 : 11}px">${v.toFixed(2)}</div>`;
+    });
+  });
+
+  html += '</div>';
+
+  // Legend
+  html += `
+    <div style="display:flex;align-items:center;gap:8px;margin-top:12px;font-size:11px;color:var(--text-muted)">
+      <div style="width:12px;height:12px;border-radius:2px;background:rgba(255,77,106,0.6)"></div> Negative
+      <div style="width:12px;height:12px;border-radius:2px;background:rgba(77,159,255,0.1)"></div> Low
+      <div style="width:12px;height:12px;border-radius:2px;background:rgba(77,159,255,0.85)"></div> High
+    </div>
+  `;
+
+  container.innerHTML = html;
+}
+
+function renderHoldings(holdings) {
+  const tbody = document.getElementById('holdings-body');
+
+  const sorted = [...holdings].sort((a, b) => b.weight - a.weight);
+  const maxReturn = Math.max(...sorted.map(h => Math.abs(h.total_return)));
+
+  tbody.innerHTML = sorted.map((h, i) => {
+    const barWidth = maxReturn > 0 ? Math.abs(h.total_return) / maxReturn * 100 : 0;
+    const retColor = h.total_return >= 0 ? 'var(--green)' : 'var(--red)';
+    const contColor = h.contribution >= 0 ? 'var(--green)' : 'var(--red)';
+    return `
+      <tr>
+        <td>
+          <div class="flex items-center gap-2">
+            <div style="width:8px;height:8px;border-radius:50%;background:${COLORS[i % COLORS.length]};flex-shrink:0"></div>
+            <span class="mono font-semibold" style="color:var(--text-primary)">${h.ticker}</span>
+          </div>
+        </td>
+        <td>
+          <div class="mb-1 text-xs mono" style="color:var(--text-secondary)">${pct(h.weight, 0)}</div>
+          <div class="progress-bar" style="width:80px">
+            <div class="progress-fill" style="width:${h.weight*100}%"></div>
+          </div>
+        </td>
+        <td style="text-align:right">
+          <span class="mono font-semibold" style="color:${retColor}">${pct(h.total_return)}</span>
+        </td>
+        <td style="text-align:right">
+          <span class="mono" style="color:${contColor}">${pct(h.contribution)}</span>
+        </td>
+        <td style="text-align:right">
+          <span class="mono" style="color:var(--text-secondary)">$${h.current_price.toFixed(2)}</span>
+        </td>
+        <td style="text-align:right">
+          <span class="mono text-xs" style="color:var(--text-muted)">${pct(h.annualized_vol)}</span>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════
+// UI helpers
+// ═══════════════════════════════════════════════════════
+function showLoading(v) {
+  document.getElementById('loading').classList.toggle('hidden', !v);
+  document.getElementById('dashboard').classList.add('hidden');
+  const btn = document.getElementById('analyze-btn');
+  btn.disabled = v;
+  btn.textContent = v ? 'Analyzing...' : 'Analyze Portfolio';
+}
+
+function showError(msg) {
+  const el = document.getElementById('error-container');
+  el.innerHTML = `<div class="error-banner">⚠️ ${msg}</div>`;
+  el.classList.remove('hidden');
+}
+
+function hideError() {
+  document.getElementById('error-container').classList.add('hidden');
+}
+
+// Loading dots animation
+let dotsInterval;
+function startDotsAnimation() {
+  let count = 0;
+  dotsInterval = setInterval(() => {
+    count = (count + 1) % 4;
+    const el = document.getElementById('loading-dots');
+    if (el) el.textContent = '.'.repeat(count + 1);
+  }, 400);
+}
+
+// ═══════════════════════════════════════════════════════
+// Init
+// ═══════════════════════════════════════════════════════
+window.addEventListener('load', () => {
+  // Register default chart config
+  Chart.defaults.color = '#8888aa';
+  Chart.defaults.font.family = 'Inter';
+
+  // Set period active
+  document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('period-5y')?.classList.add('active');
+
+  // Load default preset
+  loadPreset('6040');
+
+  // Auto-run on load
+  setTimeout(() => runAnalysis(), 500);
+});
+
+// Keyboard shortcut
+document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') runAnalysis();
+});
+
+// Override showLoading to start/stop dots
+const _origShowLoading = showLoading;
+window.showLoading = function(v) {
+  _origShowLoading(v);
+  if (v) {
+    startDotsAnimation();
+  } else {
+    clearInterval(dotsInterval);
+  }
+};
+</script>
+</body>
+</html>
